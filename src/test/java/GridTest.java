@@ -69,6 +69,23 @@ public abstract class GridTest<T extends Grid<T>> {
         );
     }
 
+    // Checking that repeated sets don't somehow break things
+    @Test
+    void repeatedSetAllBasicManyDim() {
+        RowMajorIterator.ofDimension(new Grid.GridPoint(10, 10)).forEachRemaining(
+                gridDims -> {
+                    T g = createGrid(gridDims.x(), gridDims.y());
+                    RowMajorIterator.ofGrid(g).forEachRemaining(g::set);
+                    RowMajorIterator.ofGrid(g).forEachRemaining(g::set);
+                    RowMajorIterator.ofGrid(g).forEachRemaining(g::set);
+
+                    RowMajorIterator.ofGrid(g).forEachRemaining(gp -> {
+                        assertTrue(g.get(gp), "One of the points was not set.");
+                    });
+                }
+        );
+    }
+
     @Test
     void unset() {
 
